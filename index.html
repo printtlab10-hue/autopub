@@ -70,7 +70,8 @@ small{color:#94a3b8}
 <div class="card">
 <h3>✍️ موضوع الفيديو</h3>
 <input id="topic" placeholder="اكتب موضوع الفيديو هنا">
-<button onclick="generate()">✨ إنشاء وصف وهاشتاغات</button>
+<button onclick="generate()">🤖 إعداد طلب الذكاء الاصطناعي</button>
+<button onclick="openAI()">فتح ChatGPT</button>
 </div>
 
 <div class="card">
@@ -98,11 +99,40 @@ video.onchange=()=>{
  }
 };
 
-function generate(){
+function generate(){function generate(){
  const topic=document.getElementById("topic").value.trim();
- if(!topic){
- alert("اكتب موضوع الفيديو أولاً");
- return;
+ if(!topic) return alert("اكتب موضوع الفيديو");
+
+ const prompt=`أنت خبير تسويق رقمي.
+ أريد إعداد منشور احترافي لهذا الفيديو.
+ موضوع الفيديو: ${topic}
+
+ أنشئ:
+ 1. عنواناً جذاباً.
+ 2. وصفاً تسويقياً.
+ 3. هاشتاغات مناسبة.
+ 4. نسخة خاصة بكل منصة:
+ Facebook, Instagram, TikTok,
+ YouTube Shorts, X, LinkedIn,
+ Pinterest, Snapchat.
+
+ اكتب باللغة العربية وركز على زيادة
+ المشاهدات والتفاعل الحقيقي.`;
+
+ document.getElementById("caption").value=prompt;
+}
+
+function openAI(){
+ const text=document.getElementById("caption").value;
+ if(!text.trim()) return alert("جهز الطلب أولاً");
+
+ navigator.clipboard.writeText(text).then(()=>{
+  window.open("https://chatgpt.com/","_blank");
+  alert("تم نسخ الطلب. الصقه في ChatGPT.");
+ }).catch(()=>{
+  alert("انسخ النص يدوياً ثم افتح ChatGPT");
+ });
+}
  }
  const tags=topic.split(/\s+/)
  .filter(w=>w.length>2)
