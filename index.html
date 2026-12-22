@@ -51,6 +51,7 @@ small{color:#94a3b8}
 <h3>📹 إضافة فيديو</h3>
 <input type="file" id="video" accept="video/*">
 <video id="preview" controls hidden></video>
+ <button onclick="shareVideo()">📤 مشاركة الفيديو</button>
 </div>
 
 <div class="card">
@@ -170,7 +171,33 @@ function showDrafts(){
  `<p>${i+1}. ${d.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p>`
  ).join("") : "لا توجد مسودات بعد.";
 }
-showDrafts();
+showDrafts()
+ async function shareVideo(){
+ const file=document.getElementById("video").files[0];
+
+ if(!file){
+  alert("اختر فيديو أولاً");
+  return;
+ }
+
+ if(!navigator.share || !navigator.canShare ||
+    !navigator.canShare({files:[file]})){
+  alert("المشاركة المباشرة غير مدعومة هنا. استخدم مشاركة الهاتف من معرض الصور.");
+  return;
+ }
+
+ try{
+  await navigator.share({
+   files:[file],
+   title:"فيديو جديد",
+   text:document.getElementById("caption").value
+  });
+ }catch(error){
+  if(error.name!=="AbortError"){
+   alert("تعذرت المشاركة. حاول مرة أخرى.");
+  }
+ }
+};
 </script>
 </body>
 </html>
