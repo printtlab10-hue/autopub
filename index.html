@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>AI Social Publisher</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0f172a;color:#fff;
+ font-family:Arial,sans-serif;padding:18px;
+}
+header{text-align:center;padding:20px 0}
+header h1{color:#38bdf8;margin:5px}
+header p{color:#94a3b8}
+.card{
+ background:#1e293b;padding:18px;
+ border-radius:15px;margin:15px 0;
+}
+h3{color:#38bdf8}
+input,textarea{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #475569;border-radius:9px;
+ background:#0f172a;color:white;font-size:15px;
+}
+textarea{min-height:120px}
+button{
+ width:100%;padding:14px;border:0;
+ border-radius:10px;background:#0284c7;
+ color:white;font-weight:bold;font-size:16px;
+ margin-top:10px;
+}
+.platforms{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.platforms label{background:#334155;padding:12px;border-radius:9px}
+video{width:100%;max-height:280px;margin-top:12px}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✨ AI Social Publisher</h1>
+<p>منصة إدارة ونشر الفيديوهات الذكية</p>
+</header>
+
+<div class="card">
+<h3>📹 إضافة فيديو</h3>
+<input type="file" id="video" accept="video/*">
+<video id="preview" controls hidden></video>
+</div>
+
+<div class="card">
+<h3>🌐 منصات النشر</h3>
+<div class="platforms">
+<label><input type="checkbox" value="Facebook"> Facebook</label>
+<label><input type="checkbox" value="Instagram"> Instagram</label>
+<label><input type="checkbox" value="TikTok"> TikTok</label>
+<label><input type="checkbox" value="YouTube"> YouTube</label>
+<label><input type="checkbox" value="X"> X</label>
+<label><input type="checkbox" value="LinkedIn"> LinkedIn</label>
+<label><input type="checkbox" value="Pinterest"> Pinterest</label>
+<label><input type="checkbox" value="Snapchat"> Snapchat</label>
+</div>
+</div>
+
+<div class="card">
+<h3>✍️ موضوع الفيديو</h3>
+<input id="topic" placeholder="اكتب موضوع الفيديو هنا">
+<button onclick="generate()">✨ إنشاء وصف وهاشتاغات</button>
+</div>
+
+<div class="card">
+<h3>📝 المنشور المقترح</h3>
+<textarea id="caption" placeholder="سيظهر وصف الفيديو هنا..."></textarea>
+<button onclick="copyText()">📋 نسخ المنشور</button>
+<button onclick="saveDraft()">💾 حفظ المسودة</button>
+<small id="status"></small>
+</div>
+
+<div class="card">
+<h3>📚 المسودات المحفوظة</h3>
+<div id="drafts">لا توجد مسودات بعد.</div>
+</div>
+
+<script>
+const video=document.getElementById("video");
+const preview=document.getElementById("preview");
+
+video.onchange=()=>{
+ const file=video.files[0];
+ if(file){
+ preview.src=URL.createObjectURL(file);
+ preview.hidden=false;
+ }
+};
+
+function generate(){
+ const topic=document.getElementById("topic").value.trim();
+ if(!topic){
+ alert("اكتب موضوع الفيديو أولاً");
+ return;
+ }
+ const tags=topic.split(/\s+/)
+ .filter(w=>w.length>2)
+ .slice(0,5)
+ .map(w=>"#"+w.replace(/[^\p{L}\p{N}_]/gu,""))
+ .join(" ");
+
+ document.getElementById("caption").value=
+ `🔥 اكتشفوا هذا المحتوى المميز حول ${topic}!\n\n`+
+ `شاهدوا الفيديو وشاركونا آراءكم في التعليقات ❤️\n\n`+
+ `${tags} #فيديو #محتوى`;
+}
+
+function copyText(){
+ const text=document.getElementById("caption");
+ text.select();
+ document.execCommand("copy");
+ document.getElementById("status").textContent="تم نسخ المنشور.";
+}
+
+function saveDraft(){
+ const caption=document.getElementById("caption").value;
+ if(!caption.trim()) return alert("أنشئ المنشور أولاً");
+ const drafts=JSON.parse(localStorage.getItem("drafts")||"[]");
+ drafts.push(caption);
+ localStorage.setItem("drafts",JSON.stringify(drafts));
+ showDrafts();
+ document.getElementById("status").textContent="تم حفظ المسودة.";
+}
+
+function showDrafts(){
+ const drafts=JSON.parse(localStorage.getItem("drafts")||"[]");
+ document.getElementById("drafts").innerHTML=
+ drafts.length ? drafts.map((d,i)=>
+ `<p>${i+1}. ${d.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p>`
+ ).join("") : "لا توجد مسودات بعد.";
+}
+showDrafts();
+</script>
+</body>
+</html>
